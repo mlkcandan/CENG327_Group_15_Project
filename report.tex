@@ -1,0 +1,67 @@
+\documentclass[12pt,a4paper,twocolumn]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{hyperref}
+
+% Page Layout
+\geometry{margin=0.75in}
+\setlength{\parskip}{0.8em}
+\setlength{\columnsep}{0.25in}
+
+% Code Listing Style
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    frame=single,
+    breaklines=true,
+    captionpos=b
+}
+
+% Title Page Info
+\title{Project Title}
+\author{Group XX: Name1, Name2, Name3, Name4, Name5}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{abstract}
+      Summarize the project's objective, methods, and results (150--200 words).
+    \end{abstract}
+    \vspace{1.5em}
+  \end{@twocolumnfalse}
+]
+
+\section{Introduction}
+Describe the problem, motivation, and real-life applications.
+
+\section{Methodology}
+Explain the methods and algorithms used, including relevant equations like:
+\begin{equation}
+    y = mx + b
+\end{equation}
+
+\section{Data and Implementation}
+Briefly describe the dataset, preprocessing steps, and Python implementation. Include a code snippet if relevant:
+\begin{lstlisting}[language=Python, caption=Key Python Code]
+# Example Python code
+import numpy as np
+data = np.loadtxt('data.csv')
+\end{lstlisting}
+
+\section{Results and Discussion}
+Present findings with graphs or screenshots:
+
+\section{Conclusion}
+Summarize key outcomes and suggest future improvements.
+
+\section*{References}
+List all references, e.g., datasets, websites, or papers.
+
+\end{document}
