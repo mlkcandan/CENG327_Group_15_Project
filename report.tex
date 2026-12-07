@@ -41,11 +41,197 @@
 \section{Introduction}
 Describe the problem, motivation, and real-life applications.
 
+% =====================================================================
+% METHODOLOGY  -  Member 3 (Robust Optimization Model)
+% Replace the placeholder "\section{Methodology} ... y = mx + b ..."
+% in report.tex with everything between the two lines of ====.
+% Citation keys used: bertsimas2004, bertsimas2006, bental2009,
+% soyster1973, huangfu2018, virtanen2020 (entries in references_block.tex).
+% =====================================================================
+
 \section{Methodology}
-Explain the methods and algorithms used, including relevant equations like:
+\label{sec:method}
+
+\subsection{Planning Model and Nominal LP}
+Over a horizon of $T=12$ months the manufacturer chooses regular-shift
+production $x_t$ and overtime/subcontract production $y_t$ before demand
+is observed. With initial stock $I_0$, the net inventory at the end of
+month $t$ is
 \begin{equation}
-    y = mx + b
+  I_t(x,y,d) = I_0 + \sum_{k=1}^{t}(x_k+y_k) - \sum_{k=1}^{t} d_k .
+  \label{eq:inventory}
 \end{equation}
+Production costs $c_{\mathrm{reg},t}$, $c_{\mathrm{ot},t}$, holding cost
+$h_t$, capacities $K_{\mathrm{reg},t}$, $K_{\mathrm{ot},t}$ and warehouse
+capacity $W_t$ are those given in the Data and Implementation section
+(\texttt{data/parameters.csv}).
+The total cost is
+\begin{equation}
+  C(x,y;d) = \sum_{t=1}^{T}\big[c_{\mathrm{reg},t}x_t + c_{\mathrm{ot},t}y_t
+  + h_t I_t(x,y,d)\big].
+  \label{eq:cost}
+\end{equation}
+The \emph{nominal} LP fixes $d_t=d_{\mathrm{nom},t}$ and minimizes
+$C(x,y;d_{\mathrm{nom}})$ subject to $0\le I_t(x,y,d_{\mathrm{nom}})\le W_t$
+and the capacity bounds. Its plan is optimal only if demand is exactly
+the forecast. In our instance the nominal plan ends months 5 and 10--12
+with zero inventory, so any upward deviation in those months causes a
+stockout.
+
+\subsection{Budgeted Uncertainty Set}
+Robust optimization (RO) does not assume a probability distribution;
+it only requires bounds on the uncertain data and asks the constraints
+to hold for every realization in an \emph{uncertainty set}
+\cite{bental2009}. Following Bertsimas and Sim \cite{bertsimas2004}, each
+monthly demand deviates symmetrically from its forecast,
+\begin{equation}
+  d_t = d_{\mathrm{nom},t} + d_{\mathrm{dev},t}\,\zeta_t,
+  \qquad |\zeta_t|\le 1,
+  \label{eq:demand}
+\end{equation}
+and the total scaled deviation is limited by a \emph{budget of
+uncertainty} $\Gamma\in[0,T]$:
+\begin{equation}
+  \mathcal{U}(\Gamma)=\Big\{d \;:\; \text{(\ref{eq:demand})},\;
+  \sum_{t=1}^{T}|\zeta_t|\le\Gamma\Big\}.
+  \label{eq:uset}
+\end{equation}
+$\Gamma$ is the number of months allowed to reach their worst value at
+the same time. $\Gamma=0$ gives the nominal case, while $\Gamma=T$ gives
+the box set of Soyster \cite{soyster1973}, in which all twelve months are
+simultaneously at their extremes. Intermediate values exclude the
+unlikely case in which every month is extreme and therefore avoid
+over-conservative plans.
+
+\subsection{Min--Max Formulation}
+The robust plan minimizes the worst-case cost and keeps the inventory
+feasible for every admissible demand vector:
+\begin{align}
+  \min_{x,y}\;& \max_{d\in\mathcal{U}(\Gamma)} C(x,y;d)
+  \label{eq:minmax}\\
+  \text{s.t.}\;& 0\le I_t(x,y,d)\le W_t
+  \quad \forall d\in\mathcal{U}(\Gamma),\ \forall t, \nonumber\\
+  & 0\le x_t\le K_{\mathrm{reg},t},\quad 0\le y_t\le K_{\mathrm{ot},t}.
+  \nonumber
+\end{align}
+Problem (\ref{eq:minmax}) has infinitely many constraints and an inner
+maximization, so it cannot be passed to an LP solver directly. Both
+difficulties are removed by LP duality.
+
+\subsection{Dualizing the Inner Problems}
+\textbf{Inventory constraints.} By (\ref{eq:inventory}) and
+(\ref{eq:demand}), $I_t(x,y,d)\ge 0$ for all $d\in\mathcal{U}(\Gamma)$
+holds if and only if
+\begin{equation}
+  I_t(x,y,d_{\mathrm{nom}}) \ge P_t(\Gamma),
+  \label{eq:protect}
+\end{equation}
+where the \emph{protection level} $P_t(\Gamma)$ is the largest
+cumulative demand increase up to month $t$. Writing $u_k=|\zeta_k|$,
+\begin{align}
+  P_t(\Gamma)=\max_{u}\;& \sum_{k=1}^{t} d_{\mathrm{dev},k}\,u_k
+  \label{eq:primal}\\
+  \text{s.t.}\;& \sum_{k=1}^{t}u_k\le\Gamma,\quad 0\le u_k\le 1. \nonumber
+\end{align}
+Problem (\ref{eq:primal}) is a feasible and bounded LP, so by strong
+duality it equals its dual
+\begin{align}
+  P_t(\Gamma)=\min_{\alpha_t,\beta_{tk}}\;&
+  \Gamma\alpha_t+\sum_{k=1}^{t}\beta_{tk}
+  \label{eq:dual}\\
+  \text{s.t.}\;& \alpha_t+\beta_{tk}\ge d_{\mathrm{dev},k},
+  \quad \alpha_t,\beta_{tk}\ge 0 , \nonumber
+\end{align}
+where $\alpha_t$ is the dual of the budget constraint and $\beta_{tk}$
+the dual of $u_k\le 1$. Because (\ref{eq:dual}) is a minimization,
+(\ref{eq:protect}) holds if and only if \emph{some} feasible
+$(\alpha_t,\beta_{tk})$ satisfies
+$I_t(x,y,d_{\mathrm{nom}})-\Gamma\alpha_t-\sum_k\beta_{tk}\ge 0$.
+The dual variables can therefore be added to the outer problem as
+ordinary decision variables, and the inner maximization disappears.
+The storage bound $I_t\le W_t$ is worst when demand is \emph{low}. Since
+the set is symmetric, its protection level is again $P_t(\Gamma)$, so
+the same $(\alpha_t,\beta_{tk})$ are used.
+
+\textbf{Worst-case cost.} With cumulative holding weights
+$H_k=\sum_{t=k}^{T}h_t$, the cost (\ref{eq:cost}) is linear in demand,
+$C(x,y;d)=C(x,y;d_{\mathrm{nom}})-\sum_{k}H_k d_{\mathrm{dev},k}\zeta_k$.
+The worst case is low demand, which leaves unsold stock. Its inner
+maximum has the same structure as (\ref{eq:primal}) with weights
+$H_k d_{\mathrm{dev},k}$, and its dual is
+$\min\{\Gamma\pi+\sum_k\rho_k : \pi+\rho_k\ge H_k d_{\mathrm{dev},k},\
+\pi,\rho_k\ge 0\}$. This dual is exact, so the objective value of the
+robust LP equals the true worst-case cost over $\mathcal{U}(\Gamma)$.
+
+\subsection{Robust Counterpart LP}
+Combining the steps above gives the linear robust counterpart
+\begin{align}
+  \min\;& C(x,y;d_{\mathrm{nom}})+\Gamma\pi+\sum_{k=1}^{T}\rho_k
+  \label{eq:rc}\\
+  \text{s.t.}\;& I_t(x,y,d_{\mathrm{nom}})-\Gamma\alpha_t
+  -\sum_{k\le t}\beta_{tk}\ge 0 \nonumber\\
+  & I_t(x,y,d_{\mathrm{nom}})+\Gamma\alpha_t
+  +\sum_{k\le t}\beta_{tk}\le W_t \nonumber\\
+  & \alpha_t+\beta_{tk}\ge d_{\mathrm{dev},k}\qquad k\le t \nonumber\\
+  & \pi+\rho_k\ge H_k d_{\mathrm{dev},k} \nonumber\\
+  & 0\le x_t\le K_{\mathrm{reg},t},\quad 0\le y_t\le K_{\mathrm{ot},t}
+  \nonumber\\
+  & \alpha_t,\ \beta_{tk},\ \pi,\ \rho_k\ge 0 , \nonumber
+\end{align}
+for all $t=1,\dots,T$. Since $I_t(x,y,d_{\mathrm{nom}})$ is affine in
+$(x,y)$, (\ref{eq:rc}) is an LP. For $T=12$ it has
+$24+12+78+1+12=127$ variables and $24+78+12=114$ inequality constraints.
+It is only slightly larger than the nominal LP, so robustness costs
+almost nothing computationally \cite{bertsimas2004}. No special case is
+needed for $\Gamma>t$: the dual then selects $\alpha_t=0$ and
+$\beta_{tk}=d_{\mathrm{dev},k}$, which gives the full protection
+$\sum_{k\le t}d_{\mathrm{dev},k}$.
+
+\subsection{Role of $\Gamma$ and Price of Robustness}
+For $\Gamma=0$ the protection terms vanish and (\ref{eq:rc}) reduces to
+the nominal LP, which we use as a correctness check against the nominal
+model. Since $\mathcal{U}(\Gamma)$ grows with $\Gamma$, the optimal
+worst-case cost is non-decreasing in $\Gamma$. The extra cost of
+protection under the forecast demand is the \emph{price of robustness}
+\cite{bertsimas2004}:
+\begin{equation}
+  \mathrm{PoR}(\Gamma)=
+  \frac{C(x^{\Gamma},y^{\Gamma};d_{\mathrm{nom}})
+       -C(x^{0},y^{0};d_{\mathrm{nom}})}
+       {C(x^{0},y^{0};d_{\mathrm{nom}})},
+  \label{eq:por}
+\end{equation}
+where $(x^{\Gamma},y^{\Gamma})$ is the robust plan for budget $\Gamma$.
+Bertsimas and Sim also give a probabilistic interpretation. If the
+$\zeta_k$ are independent and symmetric on $[-1,1]$, a constraint with
+$n$ uncertain coefficients protected with budget $\Gamma$ is violated
+with probability at most $\exp(-\Gamma^{2}/(2n))$. For the annual
+inventory constraint ($n=12$) this bound is $0.22$ for $\Gamma=6$ and
+$0.034$ for $\Gamma=9$, while $\Gamma=12$ gives full protection. The bound shows why
+a moderate $\Gamma$ already gives a high level of protection. The
+multi-period inventory application of this framework is discussed by
+Bertsimas and Thiele \cite{bertsimas2006}.
+
+\subsection{Solution Procedure}
+The model is implemented in \texttt{src/robust\_model.py}. Parameters are
+read with \texttt{load\_parameters()} from \texttt{src/data\_generator.py},
+so the nominal and robust models use identical data. The constraint
+matrix of (\ref{eq:rc}) is assembled in NumPy and solved with
+\texttt{scipy.optimize.linprog} using the HiGHS solver
+(\texttt{method="highs"}) \cite{virtanen2020,huangfu2018}. The budget is
+swept over $\Gamma\in\{0,1,\dots,12\}$, giving 13 robust plans that are
+written to \texttt{results/robust\_plans.csv}. The 1{,}000 held-out test
+scenarios are not used at this stage; they are used only for the
+evaluation in the Results and Discussion section. As an independent check of the
+dual reformulation, $P_t(\Gamma)$ and the worst-case cost of every plan
+were recomputed directly from (\ref{eq:primal}) by selecting the
+$\Gamma$ largest weighted deviations. For every $\Gamma$ the recomputed
+values matched the LP results exactly.
+
+% =====================================================================
+% END OF METHODOLOGY
+% =====================================================================
+
 
 \section{Data and Implementation}
 Briefly describe the dataset, preprocessing steps, and Python implementation. Include a code snippet if relevant:
@@ -61,7 +247,47 @@ Present findings with graphs or screenshots:
 \section{Conclusion}
 Summarize key outcomes and suggest future improvements.
 
-\section*{References}
-List all references, e.g., datasets, websites, or papers.
+% =====================================================================
+% REFERENCES  (from Methodology, Member 3)
+% In report.tex, replace the placeholder
+%     \section*{References}
+%     List all references, e.g., datasets, websites, or papers.
+% with the environment below (it prints its own "References" heading).
+% Other members add their own \bibitem entries inside the same block.
+% =====================================================================
+
+\begin{thebibliography}{99}
+
+\bibitem{bertsimas2004}
+D.~Bertsimas and M.~Sim, ``The price of robustness,''
+\emph{Operations Research}, vol.~52, no.~1, pp.~35--53, 2004.
+doi:10.1287/opre.1030.0065
+
+\bibitem{bertsimas2006}
+D.~Bertsimas and A.~Thiele, ``A robust optimization approach to
+inventory theory,'' \emph{Operations Research}, vol.~54, no.~1,
+pp.~150--168, 2006. doi:10.1287/opre.1050.0238
+
+\bibitem{bental2009}
+A.~Ben-Tal, L.~El~Ghaoui and A.~Nemirovski, \emph{Robust Optimization}.
+Princeton, NJ: Princeton University Press, 2009.
+
+\bibitem{soyster1973}
+A.~L.~Soyster, ``Convex programming with set-inclusive constraints and
+applications to inexact linear programming,'' \emph{Operations
+Research}, vol.~21, no.~5, pp.~1154--1157, 1973.
+doi:10.1287/opre.21.5.1154
+
+\bibitem{huangfu2018}
+Q.~Huangfu and J.~A.~J.~Hall, ``Parallelizing the dual revised simplex
+method,'' \emph{Mathematical Programming Computation}, vol.~10, no.~1,
+pp.~119--142, 2018. doi:10.1007/s12532-017-0130-5
+
+\bibitem{virtanen2020}
+P.~Virtanen \emph{et al.}, ``SciPy 1.0: Fundamental algorithms for
+scientific computing in Python,'' \emph{Nature Methods}, vol.~17,
+pp.~261--272, 2020. doi:10.1038/s41592-019-0686-2
+
+\end{thebibliography}
 
 \end{document}
