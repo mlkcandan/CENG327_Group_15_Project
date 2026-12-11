@@ -40,6 +40,35 @@ def read_held_out(params):
     return np.array([[scenarios[sid][month] for month in months] for sid in sorted(scenarios)])
 
 
+def assert_summary_rows_match(test_case, computed, saved, cost_errors):
+    """Compare either saved format by model key, validating keys before indexing."""
+    robust_keys = {("robust", str(gamma)) for gamma in range(13)}
+    nominal_key = ("nominal", "")
+
+    def index_rows(rows, expected_keys, label):
+        indexed = {}
+        for row in rows:
+            key = (row["model_type"], str(row["gamma"]))
+            test_case.assertNotIn(key, indexed, msg=f"Duplicate {label} model key: {key}")
+            indexed[key] = row
+        test_case.assertEqual(set(indexed), expected_keys,
+                              msg=f"Missing or unexpected {label} model keys")
+        return indexed
+
+    actual_by_key = index_rows(computed, robust_keys | {nominal_key}, "computed")
+    saved_keys = robust_keys.copy()
+    if any(row["model_type"] == "nominal" for row in saved):
+        saved_keys.add(nominal_key)
+    saved_by_key = index_rows(saved, saved_keys, "saved")
+    for model_key, recorded in saved_by_key.items():
+        actual = actual_by_key[model_key]
+        test_case.assertEqual(actual.keys(), recorded.keys(), msg=str(model_key))
+        for metric in actual.keys() - {"gamma", "model_type"}:
+            test_case.assertAlmostEqual(float(actual[metric]), float(recorded[metric]),
+                                        delta=cost_errors.get(metric, 2e-5),
+                                        msg=f"{model_key}: {metric}")
+
+
 class NominalIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -162,12 +191,7 @@ class NominalIntegrationTests(unittest.TestCase):
                 "worst_case_test_cost": holding_error + shortage_error + output_error,
             }
             _, original = evaluator.read_csv(ROOT / "results/evaluation_summary.csv")
-            self.assertEqual(len(original), len(summaries) - 1)
-            for actual, saved in zip(summaries[1:], original):
-                self.assertEqual(actual["gamma"], int(saved["gamma"]))
-                for key in actual.keys() - {"gamma", "model_type"}:
-                    self.assertAlmostEqual(float(actual[key]), float(saved[key]),
-                                           delta=cost_errors.get(key, 2e-5), msg=key)
+            assert_summary_rows_match(self, summaries, original, cost_errors)
         self.assertEqual(before, {path: path.read_bytes() for path in protected})
 
     def test_recorded_robust_plan_feasibility_and_objective_sweep(self):
@@ -189,6 +213,60 @@ class NominalIntegrationTests(unittest.TestCase):
             h_weights = np.cumsum(p["holding_cost"][::-1])[::-1]
             cost_protection = np.sort(h_weights * p["demand_dev"])[::-1][:gamma].sum()
             self.assertAlmostEqual(cost + cost_protection, float(saved["worst_case_cost"]), delta=1e-5)
+
+
+class EvaluationSummaryComparisonTests(unittest.TestCase):
+    def setUp(self):
+        self.computed = [
+            {"model_type": "nominal", "gamma": "", "mean_total_cost": 900.0},
+            *({"model_type": "robust", "gamma": gamma, "mean_total_cost": 1000.0 + gamma}
+              for gamma in range(13)),
+        ]
+        # CSV values are strings; reverse the order to catch positional comparisons.
+        self.saved = [{key: str(value) for key, value in row.items()}
+                      for row in reversed(self.computed)]
+
+    def test_summary_comparison_accepts_both_saved_formats(self):
+        for include_nominal in (False, True):
+            with self.subTest(include_nominal=include_nominal):
+                saved = [row for row in self.saved
+                         if include_nominal or row["model_type"] == "robust"]
+                assert_summary_rows_match(self, self.computed, saved, {})
+
+    def test_summary_comparison_rejects_invalid_model_keys(self):
+        for source in ("computed", "saved"):
+            rows = getattr(self, source)
+            nominal = next(row for row in rows if row["model_type"] == "nominal")
+            robust = next(row for row in rows if str(row["gamma"]) == "0")
+            invalid_rows = {
+                "duplicate robust": [*rows, dict(robust)],
+                "duplicate nominal": [*rows, dict(nominal)],
+                "missing robust": [row for row in rows if row is not robust],
+                "duplicate replacing robust": [row if row is not robust else dict(nominal)
+                                               for row in rows],
+                "unexpected model": [dict(row, model_type="other") if row is robust else row
+                                     for row in rows],
+                "unexpected gamma": [dict(row, gamma=13) if row is robust else row
+                                     for row in rows],
+                "nominal with gamma": [dict(row, gamma=0) if row is nominal else row
+                                       for row in rows],
+            }
+            if source == "computed":
+                invalid_rows["missing nominal"] = [row for row in rows if row is not nominal]
+            for defect, invalid in invalid_rows.items():
+                with self.subTest(source=source, defect=defect):
+                    computed = invalid if source == "computed" else self.computed
+                    saved = invalid if source == "saved" else self.saved
+                    with self.assertRaisesRegex(AssertionError, "model key"):
+                        assert_summary_rows_match(self, computed, saved, {})
+
+    def test_summary_comparison_checks_nominal_and_robust_metrics(self):
+        for index, row in enumerate(self.saved):
+            with self.subTest(model_type=row["model_type"], gamma=row["gamma"]):
+                saved = [dict(recorded) for recorded in self.saved]
+                saved[index]["mean_total_cost"] = float(row["mean_total_cost"]) + 1
+                with self.assertRaisesRegex(AssertionError, "mean_total_cost"):
+                    assert_summary_rows_match(self, self.computed, saved, {})
 
 
 if __name__ == "__main__":
