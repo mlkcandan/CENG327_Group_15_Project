@@ -39,7 +39,58 @@
 ]
 
 \section{Introduction}
-Describe the problem, motivation, and real-life applications.
+Production and inventory planning coordinates limited manufacturing capacity
+with demand across several periods. A firm can produce goods in advance and
+carry inventory into a busy season, or use more expensive overtime when
+regular capacity is insufficient. These decisions couple present production
+to future requirements: early production incurs holding costs, whereas too
+little supply can leave customer demand unmet. Similar planning decisions
+arise in apparel manufacturing, retail replenishment and the supply of
+industrial components.
+
+This project studies a textile manufacturer over a twelve-month horizon.
+Production is measured in lots of one hundred garments. The manufacturer
+chooses monthly regular-shift and overtime or subcontracted quantities,
+starting from a given initial inventory and respecting production and
+warehouse capacities. Seasonal demand forecasts provide the nominal input,
+but actual retail orders can change with weather, consumer preferences and
+revisions to delivery schedules. The synthetic dataset represents these
+departures through bounded monthly demand deviations; it is a controlled
+planning example rather than evidence from an observed factory.
+
+A deterministic linear program treats each forecast as known and minimizes
+regular production, overtime and inventory holding costs while satisfying
+all nominal demand. This model provides a transparent, reproducible baseline
+and identifies the least costly feasible plan under the forecast assumptions.
+Its limitation is that feasibility under a single demand vector does not
+ensure feasibility when demand changes. Higher demand can exhaust available
+stock, while lower demand can increase holding costs or pressure on storage.
+In the evaluation, unmet demand is penalized as lost sales and is not carried
+into later months; shortage is not a decision variable in the nominal model.
+
+Robust optimization addresses such uncertainty by requiring a plan to remain
+feasible for every demand vector in a specified uncertainty set. The budgeted
+approach of Bertsimas and Sim permits control over the extent of simultaneous
+deviations while retaining a linear programming formulation
+\cite{bertsimas2004}. Its motivation for inventory planning is particularly
+relevant when a dependable demand distribution is unavailable
+\cite{bertsimas2006}. Greater protection can require extra production or
+inventory, increasing cost under nominal demand. The uncertainty budget
+$\Gamma$ therefore makes the trade-off between protection and nominal cost
+explicit. Its guarantees depend on the chosen set and do not extend
+automatically to demand outside that set.
+
+The objective of this study is to compare the deterministic baseline with
+budgeted robust production plans using identical parameters and common
+held-out demand scenarios. The computational scope includes linear program
+construction, numerical solution and independent feasibility and cost checks.
+Production quantities are fixed before scenario evaluation; adaptive
+rescheduling is outside the scope. The comparison considers production and
+holding costs together with observed shortages and their penalties, allowing
+the cost of protection to be assessed against service performance. The
+$\Gamma=0$ robust formulation also supplies a mathematical consistency check
+for the nominal baseline. Scenario observations describe performance on the
+test sample and are distinguished from guarantees over an uncertainty set.
 
 % =====================================================================
 % METHODOLOGY  -  Member 3 (Robust Optimization Model)
