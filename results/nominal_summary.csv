@@ -1,0 +1,2 @@
+model_type,status,nominal_cost,regular_cost,overtime_cost,holding_cost,total_regular,total_overtime,total_production,nominal_shortage,average_inventory,maximum_inventory,final_inventory
+nominal,optimal,152798.0,140800.0,10230.0,1768.0,1408.0,66.0,1474.0,0.0,18.416666666666668,55.0,0.0
