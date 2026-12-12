@@ -44,6 +44,19 @@ python -m unittest discover -s tests
 | [results/figures/](results/figures/) | Comparison figures for costs, shortages, and inventory |
 | [docs/](docs/) and [report.tex](report.tex) | Problem definition, supporting notes, and LaTeX report source |
 
+## Program screenshots
+
+These PNGs are manual captures of the terminal output from `python main.py`.
+
+| Screenshot | What it shows |
+| --- | --- |
+| [Nominal LP output](results/figures/nominal_output.png) | The 12-month production and inventory plan and its optimal nominal cost |
+| [Robust LP output](results/figures/robust_output.png) | Optimization results for uncertainty budgets from 0 to 12 |
+| [Evaluation output](results/figures/evaluation_output.png) | Nominal and robust plan results on the same 1,000 held-out scenarios |
+
+The two comparison plots, `test_costs.png` and `service_and_inventory.png`,
+are generated separately by `python -m src.visualize`.
+
 ## Main findings
 
 | Plan | Mean test cost | Maximum observed test cost | Scenarios with a shortage |
