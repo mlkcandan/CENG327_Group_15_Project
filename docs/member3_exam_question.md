@@ -1,6 +1,6 @@
 ## Member 3 Exam Question: Protection Level under a Budget of Uncertainty
 
-### Question (single correct answer)
+### Question
 
 In a budgeted robust production-planning model, monthly demand is
 
