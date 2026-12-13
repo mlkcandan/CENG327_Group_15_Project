@@ -36,6 +36,7 @@ python -m unittest discover -s tests
 | --- | --- |
 | [main.py](main.py) | Data, solver, and evaluation workflow |
 | [src/](src/) | Data generation, nominal LP, robust LP, evaluation, and visualization |
+| [tests/](tests/) | Automated tests for the nominal LP and its integration, plus the nominal LP validation record |
 | [data/parameters.csv](data/parameters.csv) | Synthetic factory parameters for 12 months |
 | [data/test_scenarios.csv](data/test_scenarios.csv) | Test demand and standardized deviation by scenario and month |
 | [results/nominal_plan.csv](results/nominal_plan.csv), [results/nominal_summary.csv](results/nominal_summary.csv) | Nominal monthly plan and nominal objective |
