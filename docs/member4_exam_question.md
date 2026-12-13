@@ -14,7 +14,7 @@ D. It is the nominal optimization objective, calculated using forecast demand on
 
 E. It is the largest production cost among the 14 plans, independent of demand.
 
-### Correct answer
+### Correct answer 
 
 **B.** It is the largest total cost observed among the 1,000 sampled test scenarios for that plan.
 
