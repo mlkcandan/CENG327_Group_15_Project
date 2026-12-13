@@ -42,7 +42,8 @@ python -m unittest discover -s tests
 | [results/robust_plans.csv](results/robust_plans.csv), [results/robust_summary.csv](results/robust_summary.csv) | Monthly plans and optimization costs by Γ |
 | [results/evaluation_results.csv](results/evaluation_results.csv), [results/evaluation_summary.csv](results/evaluation_summary.csv) | Scenario-level outcomes and aggregate test metrics |
 | [results/figures/](results/figures/) | Comparison figures for costs, shortages, and inventory |
-| [docs/](docs/) and [report.tex](report.tex) | Problem definition, supporting notes, and LaTeX report source |
+| [docs/](docs/) | Multiple-choice exam questions in Markdown, with correct answers and explanations |
+| [report.tex](report.tex) | LaTeX source for the project report |
 
 ## Program screenshots
 
