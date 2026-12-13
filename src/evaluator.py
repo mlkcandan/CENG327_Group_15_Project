@@ -167,8 +167,8 @@ def save_test_scenarios(params, zeta, demand):
                 {
                     "scenario_id": scenario + 1,
                     "month": int(month),
-                    "zeta": round(float(zeta[scenario, t]), 8),
-                    "realized_demand": round(float(demand[scenario, t]), 6),
+                    "zeta": float(zeta[scenario, t]),
+                    "realized_demand": float(demand[scenario, t]),
                     "seed": RANDOM_SEED,
                 }
             )

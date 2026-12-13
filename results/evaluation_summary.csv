@@ -1,4 +1,5 @@
 model_type,gamma,test_scenarios,mean_total_cost,worst_case_test_cost,mean_production_cost,mean_holding_cost,mean_shortage_cost,mean_shortage_lots,mean_inventory_lots,mean_stockout_months,shortage_scenario_rate_pct,shortage_month_violation_rate_pct,fill_rate_pct,storage_violation_scenario_rate_pct,storage_violation_month_rate_pct,mean_storage_excess_lots
+nominal,,1000,160933.179533,194755.636195,151030.0,2903.047564,7000.131969,25.000471,30.240079,1.814,68.3,15.1167,98.33055,0.0,0.0,0.0
 robust,0,1000,160933.179533,194755.636195,151030.0,2903.047564,7000.131969,25.000471,30.240079,1.814,68.3,15.1167,98.33055,0.0,0.0,0.0
 robust,1,1000,161960.127247,189859.315947,154666.0,4745.996341,2548.130906,9.100468,49.437462,0.773,36.7,6.4417,99.3923,0.0,0.0,0.0
 robust,2,1000,166222.926959,185885.515947,159145.0,6373.945741,703.981218,2.514219,66.395268,0.251,13.8,2.0917,99.832109,0.0,0.0,0.0
