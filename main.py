@@ -1,4 +1,12 @@
-"""Run the factory planning and held-out evaluation workflow."""
+"""Member 5: integrate the production planning and evaluation workflow.
+
+Run from the project root with:
+    python main.py
+
+The script loads or generates the factory parameters, solves the nominal
+and robust models, and evaluates all 14 plans on the same 1,000 held-out
+demand scenarios. The model and evaluation modules save their results as CSV files.
+"""
 
 from src import data_generator, evaluator, nominal_model, robust_model
 
