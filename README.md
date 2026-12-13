@@ -69,3 +69,16 @@ are generated separately by `python -m src.visualize`.
 In this sample, Γ = 3 gives the lowest maximum observed test cost, while Γ = 6 is the smallest tested budget with zero observed shortages. The maximum observed cost comes from the 1,000 test scenarios. The robust optimization objective in `robust_summary.csv` comes from the uncertainty set for the corresponding Γ.
 
 See the [cost figure](results/figures/test_costs.png) and the [service and inventory figure](results/figures/service_and_inventory.png) for all budgets.
+
+## Group Members
+
+| Member | Name | Student ID |
+| --- | --- | --- |
+| 1 | Melek Candan | 23050111075 |
+| 2 | Burak Semih Bileci | 24050111013 |
+| 3 | Beyza Yıldırım | 23050111010 |
+| 4 | Meryem Bulut | 23050111006 |
+| 5 | Berrak Kırık | 23050111046 |
+
+See the **Individual Contributions** section of the [project report](report.tex)
+for each member's contributions.
