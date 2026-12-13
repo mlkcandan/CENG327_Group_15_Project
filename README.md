@@ -41,7 +41,7 @@ python -m unittest discover -s tests
 | [results/nominal_plan.csv](results/nominal_plan.csv), [results/nominal_summary.csv](results/nominal_summary.csv) | Nominal monthly plan and nominal objective |
 | [results/robust_plans.csv](results/robust_plans.csv), [results/robust_summary.csv](results/robust_summary.csv) | Monthly plans and optimization costs by Γ |
 | [results/evaluation_results.csv](results/evaluation_results.csv), [results/evaluation_summary.csv](results/evaluation_summary.csv) | Scenario-level outcomes and aggregate test metrics |
-| [results/figures/](results/figures/) | Comparison figures for costs, shortages, and inventory |
+| [results/figures/](results/figures/) | Cost, shortage, and inventory comparison plots, plus terminal screenshots of the nominal LP, robust LP, and scenario evaluation |
 | [docs/](docs/) | Multiple-choice exam questions in Markdown, with correct answers and explanations |
 | [report.tex](report.tex) | LaTeX source for the project report |
 
