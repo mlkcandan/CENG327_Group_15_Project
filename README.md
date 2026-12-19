@@ -36,13 +36,15 @@ python -m unittest discover -s tests
 | --- | --- |
 | [main.py](main.py) | Data, solver, and evaluation workflow |
 | [src/](src/) | Data generation, nominal LP, robust LP, evaluation, and visualization |
+| [tests/](tests/) | Automated tests for the nominal LP and its integration, plus the nominal LP validation record |
 | [data/parameters.csv](data/parameters.csv) | Synthetic factory parameters for 12 months |
 | [data/test_scenarios.csv](data/test_scenarios.csv) | Test demand and standardized deviation by scenario and month |
 | [results/nominal_plan.csv](results/nominal_plan.csv), [results/nominal_summary.csv](results/nominal_summary.csv) | Nominal monthly plan and nominal objective |
 | [results/robust_plans.csv](results/robust_plans.csv), [results/robust_summary.csv](results/robust_summary.csv) | Monthly plans and optimization costs by Γ |
 | [results/evaluation_results.csv](results/evaluation_results.csv), [results/evaluation_summary.csv](results/evaluation_summary.csv) | Scenario-level outcomes and aggregate test metrics |
-| [results/figures/](results/figures/) | Comparison figures for costs, shortages, and inventory |
-| [docs/](docs/) and [report.tex](report.tex) | Problem definition, supporting notes, and LaTeX report source |
+| [results/figures/](results/figures/) | Cost, shortage, and inventory comparison plots, plus terminal screenshots of the nominal LP, robust LP, and scenario evaluation |
+| [docs/](docs/) | Multiple-choice exam questions in Markdown, with correct answers and explanations |
+| [report.tex](report.tex) | LaTeX source for the project report |
 
 ## Program screenshots
 
@@ -68,3 +70,16 @@ are generated separately by `python -m src.visualize`.
 In this sample, Γ = 3 gives the lowest maximum observed test cost, while Γ = 6 is the smallest tested budget with zero observed shortages. The maximum observed cost comes from the 1,000 test scenarios. The robust optimization objective in `robust_summary.csv` comes from the uncertainty set for the corresponding Γ.
 
 See the [cost figure](results/figures/test_costs.png) and the [service and inventory figure](results/figures/service_and_inventory.png) for all budgets.
+
+## Group Members
+
+| Member | Name | Student ID |
+| --- | --- | --- |
+| 1 | Melek Candan | 23050111075 |
+| 2 | Burak Semih Bileci | 24050111013 |
+| 3 | Beyza Yıldırım | 23050111010 |
+| 4 | Meryem Bulut | 23050111006 |
+| 5 | Berrak Kırık | 23050111046 |
+
+See the **Individual Contributions** section of the [project report](report.tex)
+for each member's contributions.

@@ -4,9 +4,12 @@
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\makeatletter
+\newcommand{\setcaptiontype}[1]{\def\@captype{#1}}
+\makeatother
 \usepackage{geometry}
 \usepackage{listings}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 
 % Page Layout
 \geometry{margin=0.75in}
@@ -22,20 +25,40 @@
 }
 
 % Title Page Info
-\title{Robust Optimization}
-\author{Group 15: Berrak Kırık, Beyza Yıldırım, Melek Candan, \\ Meryem Bulut, Burak Semih Bileci}
+\title{Robust Production and Inventory Planning}
+\author{Group 15: Melek Candan, Burak Semih Bileci, \\ Beyza Yıldırım, Meryem Bulut, Berrak Kırık}
 
 \begin{document}
+\raggedbottom
 
 \twocolumn[
   \begin{@twocolumnfalse}
     \maketitle
+    % ABSTRACT - Member 5 (Report Summary)
     \begin{abstract}
-      Summarize the project's objective, methods, and results (150--200 words).
+      This project studies the trade-off between production cost and demand protection in
+a synthetic textile factory over twelve months. The factory commits to monthly
+regular and overtime production before observing demand. A nominal linear program
+uses forecast demand, while a budgeted robust counterpart protects inventory bounds
+against demand deviations. Both models are solved in Python using SciPy and HiGHS.
+The experiment evaluates the nominal plan and thirteen robust plans on the same
+1,000 independently generated test trajectories, charging for unmet demand under
+a lost-sales policy. The nominal solution has a forecast cost of 152,798 cost units
+and matches the solution for an uncertainty budget of zero. A budget of three
+reduces the maximum observed test cost from 194,755.64 to 182,587.19 and the share
+of trajectories with a shortage from 68.3\% to 3.5\%, while increasing mean test
+cost by 6.53\%. A budget of six is the smallest tested value with zero observed
+shortages. These results quantify the cost of protection for the chosen synthetic
+demand distribution and illustrate how the budget can be selected according to
+the planner's service and cost priorities.
     \end{abstract}
     \vspace{1.5em}
   \end{@twocolumnfalse}
 ]
+
+% =====================================================================
+% INTRODUCTION AND PROJECT OBJECTIVES - Member 5
+% =====================================================================
 
 \section{Introduction}
 Production and inventory planning coordinates limited manufacturing capacity
@@ -91,16 +114,26 @@ $\Gamma=0$ robust formulation also supplies a mathematical consistency check
 for the nominal baseline. Scenario observations describe performance on the
 test sample and are distinguished from guarantees over an uncertainty set.
 
+\subsection{Project Objectives}
+This project quantifies the trade-off between cost and demand protection
+in twelve-month textile production planning. It compares a forecast-based
+LP with budgeted robust LPs, checks the zero-budget solution against the
+nominal benchmark, and evaluates all plans on common held-out demand
+trajectories.
+
 % =====================================================================
-% METHODOLOGY  -  Member 3 (Robust Optimization Model)
-% Replace the placeholder "\section{Methodology} ... y = mx + b ..."
-% in report.tex with everything between the two lines of ====.
-% Citation keys used: bertsimas2004, bertsimas2006, bental2009,
-% soyster1973, huangfu2018, virtanen2020 (entries in references_block.tex).
+% METHODOLOGY - Member 3 (Budgeted Robust LP)
 % =====================================================================
 
 \section{Methodology}
 \label{sec:method}
+
+We first formulate the nominal production and inventory planning problem as
+a linear program using forecast demand. We then impose a budget on demand
+deviations and use linear programming duality to obtain a robust counterpart.
+The nominal and robust plans are solved with the same factory parameters,
+then compared on a shared set of held-out demand scenarios.
+
 
 \subsection{Planning Model and Nominal LP}
 Over a horizon of $T=12$ months the manufacturer chooses regular-shift
@@ -332,6 +365,7 @@ feasibility for every $\Gamma \in [0,12]$.
 \footnotesize
 \caption{Monthly nominal demand and uncertainty bounds (\texttt{seed=42}, in lots).}
 \label{tab:params}
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{cccc}
 \hline
 Month $t$ & $d_{\mathrm{nom},t}$ & $d_{\mathrm{dev},t}$ & Interval $[d_{\mathrm{nom},t}\pm d_{\mathrm{dev},t}]$ \\
@@ -390,11 +424,185 @@ demand_dev = np.round(
 % END OF DATA AND IMPLEMENTATION
 % =====================================================================
 
+
+% =====================================================================
+% IMPLEMENTATION AND VALIDATION
+% Member 2: Nominal LP implementation and validation.
+% Member 5: Python workflow integration and end-to-end testing.
+% =====================================================================
+
+\subsection{Implementation and validation checks}
+The shared CSV schema and model scope are specified in the accompanying
+problem-definition document. The loader returns the month index, horizon,
+monthly NumPy arrays, and scalar initial inventory through a common parameter
+mapping. Run \texttt{python main.py} to load or generate the parameters, solve
+both model families, and evaluate the saved plans. Run
+\texttt{python -m src.visualize} to regenerate the figures. The model uses
+continuous production quantities, allowing fractional lots, and lets the LP
+choose the final inventory within its usual bounds.
+
+The nominal validation checked monthly inventory balance, capacity compliance,
+independent cost reconstruction, and a dual lower-bound certificate. A
+two-period instance with a known solution and cases involving infeasible
+capacity and invalid inputs were also checked. The nominal and $\Gamma=0$
+models attain the same forecast objective of 152,798 cost units. Equivalent
+objectives need not imply identical production vectors where optima are
+non-unique. The result applies to the forecast instance. Certain other
+demand paths can retain the same optimum, and stock accumulated in earlier
+months can absorb a later positive demand deviation.
+
+Two reporting details affect reproducibility. First, the auxiliary robust
+dual variables can give conservative exported inventory limits when their
+constraints are slack. The independent verification uses the exact
+budgeted cumulative deviation, and the reported performance comparison
+uses the production quantities. Second, the scenario CSV rounds demand to
+six decimal places, whereas evaluation uses the original generated values.
+A replay of the rounded CSV can differ in the final digits. The results
+below use the integrated evaluation output.
+
+% =====================================================================
+% RESULTS AND DISCUSSION
+% Member 4: Held-out evaluation and analysis of cost, shortage, and inventory.
+% Member 5: Results presentation and visualization in the report.
+% =====================================================================
+
 \section{Results and Discussion}
-Present findings with graphs or screenshots:
+\subsection{Optimization under the model assumptions}
+The nominal LP produces 1,408 regular lots and 66 overtime lots. Its cost
+under forecast demand is 152,798 cost units, with zero final inventory.
+The robust solution at $\Gamma=0$ matches the nominal objective and the
+held-out summary. The optimized robust worst-case objective rises from
+152,798.00 at $\Gamma=0$ to 215,510.40 at $\Gamma=12$, as the protected
+set expands. At $\Gamma=3$ the forecast cost is 171,187.60, corresponding
+to a price of robustness of 12.04\%. The optimization objective in this
+case is 176,226.00 over the corresponding uncertainty set.
+Figures~\ref{fig:nominal-run} and~\ref{fig:robust-run} show the solver
+output.
+
+\subsection{Performance on common test trajectories}
+For the recorded test sample, $\sum_{t=1}^{12}|\zeta_t|$ ranges from 3.038
+to 9.870, with a mean of 5.988. Thus, for any budget below the sample
+maximum, some of the sampled trajectories lie outside the budgeted set.
+All fourteen annual plans were held fixed and tested on the same 1,000 demand
+trajectories. For each month, production and the previous month's remaining
+inventory satisfy as much realized demand as possible. Unmet demand incurs
+the lost-sales penalty, while excess supply becomes ending inventory and
+incurs holding cost. A stockout scenario contains a shortage in at least
+one month. Storage exceedance was tracked separately and was absent from
+all tested plans. Figure~\ref{fig:evaluation-run} shows the evaluation
+table printed by the application.
+
+\onecolumn
+\noindent\begin{minipage}{\textwidth}
+\setcaptiontype{table}
+\centering
+\small
+\caption{Evaluation on the same 1,000 held-out trajectories for selected plans. Costs are in cost units, shortage is annual, and inventory is the mean month-end stock.}
+\label{tab:heldout}
+\begin{tabular}{lrrrrr}
+\hline
+Plan & Mean cost & Maximum cost & Shortage (lots) & Stockout scenarios & Inventory (lots) \\
+\hline
+Nominal & 160,933.18 & 194,755.64 & 25.000 & 68.3\% & 30.24 \\
+$\Gamma=0$ & 160,933.18 & 194,755.64 & 25.000 & 68.3\% & 30.24 \\
+$\Gamma=2$ & 166,222.93 & 185,885.52 & 2.514 & 13.8\% & 66.40 \\
+$\Gamma=3$ & 171,436.21 & 182,587.19 & 0.601 & 3.5\% & 82.69 \\
+$\Gamma=4$ & 176,607.15 & 183,007.74 & 0.144 & 0.7\% & 97.20 \\
+$\Gamma=6$ & 185,719.93 & 192,162.94 & 0.000 & 0.0\% & 116.33 \\
+$\Gamma=8$ & 192,954.63 & 199,397.64 & 0.000 & 0.0\% & 128.74 \\
+$\Gamma=10$ & 198,644.33 & 205,087.34 & 0.000 & 0.0\% & 138.44 \\
+$\Gamma=12$ & 203,116.73 & 209,559.74 & 0.000 & 0.0\% & 141.76 \\
+\hline
+\end{tabular}
+\end{minipage}
+
+\medskip
+\noindent\begin{minipage}[t]{.48\textwidth}
+\vspace{0pt}
+The maximum observed test cost is lowest at $\Gamma=3$ (Table~\ref{tab:heldout}
+and Figure~\ref{fig:test-comparison}). Relative to nominal, it falls by 6.25\%
+while mean cost increases by 6.53\%. The shortage rate drops by 64.8
+percentage points. At $\Gamma=6$, no shortages are observed in this sample,
+at a mean cost 15.40\% above nominal. Increasing the budget to 12 adds cost
+and inventory with the same observed shortage rate.
+Figure~\ref{fig:test-comparison} shows how these service and stock outcomes
+change over the complete sweep.
+
+The test draws use independent monthly deviations over the full demand
+intervals. Their sum of absolute standardized deviations can exceed the
+budget of a particular robust plan. The maximum observed test cost is thus
+a sample statistic, and the robust LP objective is a worst-case cost over
+that plan's uncertainty set. Test outcomes can include lost-sales charges.
+The data are synthetic, and the results depend on the assumed costs, demand
+ranges and independent sampling. Zero observed shortages at $\Gamma=6$
+applies to this sample of 1,000 trajectories.
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\textwidth}
+\vspace{0pt}
+
+% =====================================================================
+% CONCLUSION - Member 5 (Findings and Future Work)
+% =====================================================================
 
 \section{Conclusion}
-Summarize key outcomes and suggest future improvements.
+Budgeted robust optimization gave the factory a choice between production
+cost and protection against demand fluctuations. Over the shared test
+sample, a budget of three gave the lowest observed maximum cost. A budget
+of six was the first tested option with zero observed shortages and came
+with higher mean cost and more inventory. These two operating points serve
+different planning priorities. Future work could test seasonal dependence
+using historical orders and compare the fixed annual plans with a rolling
+planning policy that updates production after observing demand.
+\end{minipage}
+
+\medskip\noindent\begin{minipage}{\textwidth}
+\setcaptiontype{figure}
+\centering
+\includegraphics[width=.48\textwidth]{results/figures/test_costs.png}\hfill
+\includegraphics[width=.48\textwidth]{results/figures/service_and_inventory.png}
+\caption{Held-out cost and service comparisons against the nominal plan.}
+\label{fig:test-comparison}
+\end{minipage}
+
+\newpage
+\noindent\begin{minipage}[t]{.48\textwidth}
+\vspace{0pt}
+\setcaptiontype{figure}
+\centering
+\includegraphics[width=\linewidth]{results/figures/nominal_output.png}
+\caption{Nominal LP output captured from the application run.}
+\label{fig:nominal-run}
+\par\medskip
+\includegraphics[width=\linewidth]{results/figures/robust_output.png}
+\caption{Robust LP budget sweep captured from the application run.}
+\label{fig:robust-run}
+\par\medskip
+\includegraphics[width=\linewidth]{results/figures/evaluation_output.png}
+\caption{Terminal output comparing all plans on 1,000 shared held-out demand scenarios.}
+\label{fig:evaluation-run}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\textwidth}
+\vspace{0pt}
+
+% =====================================================================
+% INDIVIDUAL CONTRIBUTIONS - Member 5 (Report Preparation)
+% =====================================================================
+
+\section*{Individual Contributions}
+\begin{itemize}
+\item Melek Candan (Member 1) developed the problem definition, factory parameters and
+synthetic data generator, and drafted the data section.
+\item Burak Semih Bileci (Member 2) implemented and validated the nominal LP.
+\item Beyza Yıldırım (Member 3) derived and implemented the budgeted robust LP and drafted
+the methodology.
+\item Meryem Bulut (Member 4) built the held-out scenario evaluation and analyzed the
+cost, shortage and inventory results.
+\item Berrak Kırık (Member 5) integrated and tested the Python workflow, prepared the
+visualizations and README, and assembled the report.
+\end{itemize}
+\end{minipage}
+
+\newpage
 
 % =====================================================================
 % REFERENCES  (from Methodology, Member 3)
@@ -444,5 +652,6 @@ C.~R.~Harris \emph{et al.}, ``Array programming with NumPy,''
 doi:10.1038/s41586-020-2649-2
 
 \end{thebibliography}
+
 
 \end{document}

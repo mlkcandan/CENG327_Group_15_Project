@@ -1,4 +1,11 @@
-"""Create report-ready figures from the exported evaluation summary."""
+"""Member 5: visualize the performance of nominal and robust production plans.
+
+Run from the project root with:
+    python -m src.visualize
+
+The module reads the evaluation summary and generates plots comparing test
+costs, shortages, and inventory across the nominal plan and the robust plans.
+"""
 
 import csv
 from pathlib import Path

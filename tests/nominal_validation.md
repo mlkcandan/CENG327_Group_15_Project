@@ -1,5 +1,7 @@
 # Member 2: nominal model and validation record
 
+This note records the nominal LP validation before the final project integration.
+
 ## Scope and provenance
 
 The repository at `4aa6897` was audited before implementation: all tracked
@@ -7,7 +9,7 @@ files, branch/remotes/history/identity, requirements, ignore rules, the model
 PDF, parameter CSV, data loader, robust model, evaluator, existing results and
 report template. The feature branch was based on the fetched `origin/main`.
 No data generator, robust model, evaluator, shared data or existing results were
-edited. Only the Introduction in `report.tex` belongs to this contribution.
+edited. This contribution covers the implementation and validation of the nominal LP.
 There was no existing exam-question convention.
 
 This contribution was developed with AI assistance. The implementation,
@@ -35,7 +37,7 @@ I_0 = initial_inventory
 ```
 
 Substituting the balance equations gives exactly the cumulative inventory in
-Section 3.2 of `docs/Problem_Definition_and_Mathematical_Model.pdf`. The explicit
+the **Planning Model and Nominal LP** subsection of [the project report](../report.tex). The explicit
 LP has `3*T` continuous variables and `T` equalities plus variable bounds.
 It imposes neither terminal stock nor disposal nor shortage. Initial inventory
 is given stock, without a purchase charge; holding cost applies to ending stock
@@ -61,7 +63,7 @@ used without a second parameter vocabulary. Successful results contain `x`,
 `success`, `n_vars` and `n_cons`, compatible with the robust module's naming.
 Invalid inputs raise `ValueError`; solver failures return `success=False`
 without plan/objective fields. SciPy status 2 denotes infeasibility. This API
-can be imported by a future driver; Member 5's driver is outside this scope.
+can be imported by the project driver. Integration of that driver was outside the scope of this validation.
 
 Finite nonnegative demand, costs, capacities and scalar initial inventory,
 positive integral horizon, matching one-dimensional arrays and strictly
@@ -96,7 +98,7 @@ production and cost breakdown is in the two nominal CSVs.
 
 ## Mathematical and integration verification
 
-All **25 tests** pass with Python 3.12.3, NumPy 2.5.5 and SciPy 1.18.1:
+At the time of this validation, all **25 tests in the original suite** passed with Python 3.12.3, NumPy 2.5.5 and SciPy 1.18.1:
 15 core mathematical/input tests, four CSV/CLI tests and six integration tests.
 There were no pre-existing automated tests. Tests cover actual-data feasibility
 and a dual lower-bound certificate of optimality, an analytically solved
@@ -217,37 +219,32 @@ deviations may leave a buffer. These statements were not edited.
 
 Suggested owner correction: replace "only if" with "is guaranteed optimal for"
 and qualify the stockout example with "when other demands remain nominal".
-The report's title, authors, abstract and other placeholder sections still need
-their respective owners' contributions.
 
 ## Reproduction and limitations
 
 From the repository root, with the existing environment:
 
 ```bash
-.venv/bin/python -m src.nominal_model
-.venv/bin/python src/nominal_model.py --out-dir /tmp/member2-nominal
-.venv/bin/python -m unittest discover -s tests -v
+python -m src.nominal_model
+python src/nominal_model.py --out-dir /tmp/member2-nominal
+python -m unittest discover -s tests -v
 git diff --check
 ```
 
 To run only held-out integration without modifying shared artifacts:
 
 ```bash
-.venv/bin/python -m unittest discover -s tests -p test_nominal_integration.py -v
+python -m unittest discover -s tests -p test_nominal_integration.py -v
 ```
 
-Do not use the evaluator's default executable workflow for this protected
-audit: it regenerates shared scenarios and overwrites evaluation results.
-No driver, visualization or other Member 5 responsibility is implemented.
-Requirements remain unchanged; unittest adds no dependencies. Existing broad
+For a non-overwriting validation run, use the test commands above. The
+default evaluator regenerates the shared scenarios and overwrites evaluation
+results. The tests use Python's standard-library unittest module. Existing broad
 dependency lower bounds do not pin an exact environment. Different solvers
 may choose different optimal production vectors; objective/feasibility checks
 are the mathematical contract. Small residuals are assessed with absolute
 tolerance 1e-7, and 1e-9 in the analytical fractional test.
 
-No LaTeX compiler (`pdflatex`, `latexmk`, `tectonic`) or linter was available.
-Only structural syntax, citation-key and section-preservation checks were
-possible; PDF typesetting/overfull boxes remain unverified. Compile twice with
-`pdflatex -output-directory=/tmp/member2-report report.tex` once TeX is available
-(create that directory first). No dependencies or TeX distribution were added.
+The original validation environment lacked a LaTeX compiler and linter, so
+its report checks were limited to source structure, citation keys and section
+preservation.
