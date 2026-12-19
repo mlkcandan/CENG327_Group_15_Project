@@ -460,6 +460,26 @@ six decimal places, whereas evaluation uses the original generated values.
 A replay of the rounded CSV can differ in the final digits. The results
 below use the integrated evaluation output.
 
+\subsection{Code and Software Attribution}
+
+The group developed the project-specific Python modules for
+synthetic data generation, nominal and robust optimization
+modeling, held-out scenario evaluation, visualization, and
+automated testing.
+
+The implementation uses established third-party software
+libraries. NumPy is used for numerical operations and random
+scenario generation, while SciPy's
+\texttt{scipy.optimize.linprog} interface is used to formulate
+and solve the linear programming problems with the HiGHS solver
+\cite{numpy_generator_docs,scipy_linprog_docs,highs_docs}.
+
+The optimization solver and numerical libraries are existing
+third-party tools. The project-specific mathematical formulations,
+evaluation procedures, data pipeline, and integration workflow
+were developed by the group members. Individual responsibilities
+are described in the Individual Contributions section.
+
 % =====================================================================
 % RESULTS AND DISCUSSION
 % Member 4: Held-out evaluation and analysis of cost, shortage, and inventory.
@@ -615,41 +635,98 @@ visualizations and README, and assembled the report.
 
 \begin{thebibliography}{99}
 
+% ==========================================================
+% ROBUST OPTIMIZATION
+% ==========================================================
+
 \bibitem{bertsimas2004}
-D.~Bertsimas and M.~Sim, ``The price of robustness,''
-\emph{Operations Research}, vol.~52, no.~1, pp.~35--53, 2004.
-doi:10.1287/opre.1030.0065
+D. Bertsimas and M. Sim,
+``The Price of Robustness,''
+\emph{Operations Research},
+vol. 52, no. 1, pp. 35--53, 2004.
+doi: \url{https://doi.org/10.1287/opre.1030.0065}.
 
 \bibitem{bertsimas2006}
-D.~Bertsimas and A.~Thiele, ``A robust optimization approach to
-inventory theory,'' \emph{Operations Research}, vol.~54, no.~1,
-pp.~150--168, 2006. doi:10.1287/opre.1050.0238
+D. Bertsimas and A. Thiele,
+``A Robust Optimization Approach to Inventory Theory,''
+\emph{Operations Research},
+vol. 54, no. 1, pp. 150--168, 2006.
+doi: \url{https://doi.org/10.1287/opre.1050.0238}.
 
 \bibitem{bental2009}
-A.~Ben-Tal, L.~El~Ghaoui and A.~Nemirovski, \emph{Robust Optimization}.
-Princeton, NJ: Princeton University Press, 2009.
+A. Ben-Tal, L. El Ghaoui, and A. Nemirovski,
+\emph{Robust Optimization}.
+Princeton University Press, 2009.
+doi: \url{https://doi.org/10.1515/9781400831050}.
 
 \bibitem{soyster1973}
-A.~L.~Soyster, ``Convex programming with set-inclusive constraints and
-applications to inexact linear programming,'' \emph{Operations
-Research}, vol.~21, no.~5, pp.~1154--1157, 1973.
-doi:10.1287/opre.21.5.1154
+A. L. Soyster,
+``Technical Note---Convex Programming with Set-Inclusive
+Constraints and Applications to Inexact Linear Programming,''
+\emph{Operations Research},
+vol. 21, no. 5, pp. 1154--1157, 1973.
+doi: \url{https://doi.org/10.1287/opre.21.5.1154}.
+
+% ==========================================================
+% SOLVER AND SOFTWARE RESEARCH PAPERS
+% ==========================================================
 
 \bibitem{huangfu2018}
-Q.~Huangfu and J.~A.~J.~Hall, ``Parallelizing the dual revised simplex
-method,'' \emph{Mathematical Programming Computation}, vol.~10, no.~1,
-pp.~119--142, 2018. doi:10.1007/s12532-017-0130-5
+Q. Huangfu and J. A. J. Hall,
+``Parallelizing the dual revised simplex method,''
+\emph{Mathematical Programming Computation},
+vol. 10, pp. 119--142, 2018.
+doi: \url{https://doi.org/10.1007/s12532-017-0130-5}.
 
 \bibitem{virtanen2020}
-P.~Virtanen \emph{et al.}, ``SciPy 1.0: Fundamental algorithms for
-scientific computing in Python,'' \emph{Nature Methods}, vol.~17,
-pp.~261--272, 2020. doi:10.1038/s41592-019-0686-2
+P. Virtanen et al.,
+``SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python,''
+\emph{Nature Methods},
+vol. 17, pp. 261--272, 2020.
+doi: \url{https://doi.org/10.1038/s41592-019-0686-2}.
 
-% Reference added for Data and Implementation (Member 1)
 \bibitem{harris2020}
-C.~R.~Harris \emph{et al.}, ``Array programming with NumPy,''
-\emph{Nature}, vol.~585, pp.~357--362, 2020.
-doi:10.1038/s41586-020-2649-2
+C. R. Harris et al.,
+``Array Programming with NumPy,''
+\emph{Nature},
+vol. 585, pp. 357--362, 2020.
+doi: \url{https://doi.org/10.1038/s41586-020-2649-2}.
+
+% ==========================================================
+% OFFICIAL SOFTWARE DOCUMENTATION
+% ==========================================================
+
+\bibitem{scipy_linprog_docs}
+SciPy Developers,
+\emph{scipy.optimize.linprog: Linear Programming},
+SciPy Reference Guide.
+\url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html}.
+Accessed December 19, 2026.
+
+\bibitem{numpy_generator_docs}
+NumPy Developers,
+\emph{Random Generator},
+NumPy Reference.
+\url{https://numpy.org/doc/stable/reference/random/generator.html}.
+Accessed December 19, 2026.
+
+\bibitem{highs_docs}
+HiGHS Developers,
+\emph{HiGHS: High Performance Optimization Software},
+Official Documentation.
+\url{https://ergo-code.github.io/HiGHS/stable/}.
+Accessed December 19, 2026.
+
+% ==========================================================
+% PROJECT SOURCE CODE
+% ==========================================================
+
+\bibitem{group15repo}
+CENG327 Group 15,
+\emph{Robust Production and Inventory Planning},
+GitHub Repository.
+\url{https://github.com/mlkcandan/CENG327_Group_15_Project}.
+Accessed December 19, 2026.
 
 \end{thebibliography}
 
