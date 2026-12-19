@@ -30,21 +30,32 @@ To run the existing tests:
 python -m unittest discover -s tests
 ```
 
-## Files and outputs
+## Project Structure
 
 | Path | Contents |
 | --- | --- |
-| [main.py](main.py) | Data, solver, and evaluation workflow |
-| [src/](src/) | Data generation, nominal LP, robust LP, evaluation, and visualization |
-| [tests/](tests/) | Automated tests for the nominal LP and its integration, plus the nominal LP validation record |
-| [data/parameters.csv](data/parameters.csv) | Synthetic factory parameters for 12 months |
-| [data/test_scenarios.csv](data/test_scenarios.csv) | Test demand and standardized deviation by scenario and month |
-| [results/nominal_plan.csv](results/nominal_plan.csv), [results/nominal_summary.csv](results/nominal_summary.csv) | Nominal monthly plan and nominal objective |
-| [results/robust_plans.csv](results/robust_plans.csv), [results/robust_summary.csv](results/robust_summary.csv) | Monthly plans and optimization costs by Γ |
-| [results/evaluation_results.csv](results/evaluation_results.csv), [results/evaluation_summary.csv](results/evaluation_summary.csv) | Scenario-level outcomes and aggregate test metrics |
-| [results/figures/](results/figures/) | Cost, shortage, and inventory comparison plots, plus terminal screenshots of the nominal LP, robust LP, and scenario evaluation |
-| [docs/](docs/) | Multiple-choice exam questions in Markdown, with correct answers and explanations |
-| [report.tex](report.tex) | LaTeX source for the project report |
+| [main.py](main.py) | Main workflow for data generation, optimization, and evaluation |
+| [src/](src/) | Data generation, nominal LP, robust LP, evaluation, and visualization modules |
+| [tests/](tests/) | Automated Python tests for the nominal model, exports, and integration |
+| [data/](data/) | Factory parameters and held-out test scenarios |
+| [results/](results/) | Optimization plans, evaluation outputs, and summary CSV files |
+| [results/figures/](results/figures/) | Optimization screenshots and cost, shortage, and inventory comparison plots |
+| [docs/](docs/) | Project documentation and individual exam questions |
+| [report.tex](report.tex) | Complete LaTeX project report |
+| [requirements.txt](requirements.txt) | Python dependencies |
+
+## Documentation
+
+| Document | Description |
+| --- | --- |
+| [Problem Definition and Mathematical Model](docs/Problem_Definition_and_Mathematical_Model.pdf) | Problem definition and mathematical formulation |
+| [Nominal LP Validation](docs/nominal_validation.md) | Nominal model validation and verification |
+| [Results Discussion](docs/results_discussion.md) | Evaluation findings and cost-service trade-off |
+| [Member 1 Exam Question](docs/member1_exam_question.md) | Exam question and explanation |
+| [Member 2 Exam Question](docs/member2_exam_question.md) | Exam question and explanation |
+| [Member 3 Exam Question](docs/member3_exam_question.md) | Exam question and explanation |
+| [Member 4 Exam Question](docs/member4_exam_question.md) | Exam question and explanation |
+| [Member 5 Exam Question](docs/member5_exam_question.md) | Exam question and explanation |
 
 ## Program screenshots
 
