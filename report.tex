@@ -28,7 +28,9 @@
 \title{Robust Production and Inventory Planning}
 \author{Group 15: Melek Candan, Burak Semih Bileci, \\ Beyza Yıldırım, Meryem Bulut, Berrak Kırık}
 
+\date{December 20, 2026}
 \begin{document}
+
 \raggedbottom
 
 \twocolumn[
@@ -366,6 +368,7 @@ feasibility for every $\Gamma \in [0,12]$.
 \caption{Monthly nominal demand and uncertainty bounds (\texttt{seed=42}, in lots).}
 \label{tab:params}
 \setlength{\tabcolsep}{5pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{cccc}
 \hline
 Month $t$ & $d_{\mathrm{nom},t}$ & $d_{\mathrm{dev},t}$ & Interval $[d_{\mathrm{nom},t}\pm d_{\mathrm{dev},t}]$ \\
@@ -385,7 +388,7 @@ Month $t$ & $d_{\mathrm{nom},t}$ & $d_{\mathrm{dev},t}$ & Interval $[d_{\mathrm{
 \hline
 Total & 1499.0 & 259.6 & --- \\
 \hline
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Data Generation and Python Implementation}
@@ -499,22 +502,7 @@ case is 176,226.00 over the corresponding uncertainty set.
 Figures~\ref{fig:nominal-run} and~\ref{fig:robust-run} show the solver
 output.
 
-\subsection{Performance on common test trajectories}
-For the recorded test sample, $\sum_{t=1}^{12}|\zeta_t|$ ranges from 3.038
-to 9.870, with a mean of 5.988. Thus, for any budget below the sample
-maximum, some of the sampled trajectories lie outside the budgeted set.
-All fourteen annual plans were held fixed and tested on the same 1,000 demand
-trajectories. For each month, production and the previous month's remaining
-inventory satisfy as much realized demand as possible. Unmet demand incurs
-the lost-sales penalty, while excess supply becomes ending inventory and
-incurs holding cost. A stockout scenario contains a shortage in at least
-one month. Storage exceedance was tracked separately and was absent from
-all tested plans. Figure~\ref{fig:evaluation-run} shows the evaluation
-table printed by the application.
-
-\onecolumn
-\noindent\begin{minipage}{\textwidth}
-\setcaptiontype{table}
+\begin{table*}[!t]
 \centering
 \small
 \caption{Evaluation on the same 1,000 held-out trajectories for selected plans. Costs are in cost units, shortage is annual, and inventory is the mean month-end stock.}
@@ -534,11 +522,31 @@ $\Gamma=10$ & 198,644.33 & 205,087.34 & 0.000 & 0.0\% & 138.44 \\
 $\Gamma=12$ & 203,116.73 & 209,559.74 & 0.000 & 0.0\% & 141.76 \\
 \hline
 \end{tabular}
-\end{minipage}
+\end{table*}
 
-\medskip
-\noindent\begin{minipage}[t]{.48\textwidth}
-\vspace{0pt}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.48\textwidth,height=.19\textheight,keepaspectratio]{results/figures/test_costs.png}\hfill
+\includegraphics[width=.48\textwidth,height=.19\textheight,keepaspectratio]{results/figures/service_and_inventory.png}
+\caption{Held-out cost and service comparisons against the nominal plan.}
+\label{fig:test-comparison}
+\end{figure*}
+
+\subsection{Performance on common test trajectories}
+For the recorded test sample, $\sum_{t=1}^{12}|\zeta_t|$ ranges from 3.038
+to 9.870, with a mean of 5.988. Thus, for any budget below the sample
+maximum, some of the sampled trajectories lie outside the budgeted set.
+All fourteen annual plans were held fixed and tested on the same 1,000 demand
+trajectories. For each month, production and the previous month's remaining
+inventory satisfy as much realized demand as possible. Unmet demand incurs
+the lost-sales penalty, while excess supply becomes ending inventory and
+incurs holding cost. A stockout scenario contains a shortage in at least
+one month. Storage exceedance was tracked separately and was absent from
+all tested plans. Figure~\ref{fig:evaluation-run} shows the evaluation
+table printed by the application.
+
+
+
 The maximum observed test cost is lowest at $\Gamma=3$ (Table~\ref{tab:heldout}
 and Figure~\ref{fig:test-comparison}). Relative to nominal, it falls by 6.25\%
 while mean cost increases by 6.53\%. The shortage rate drops by 64.8
@@ -556,9 +564,26 @@ that plan's uncertainty set. Test outcomes can include lost-sales charges.
 The data are synthetic, and the results depend on the assumed costs, demand
 ranges and independent sampling. Zero observed shortages at $\Gamma=6$
 applies to this sample of 1,000 trajectories.
-\end{minipage}\hfill
-\begin{minipage}[t]{.48\textwidth}
-\vspace{0pt}
+
+\clearpage
+\noindent\begin{minipage}{\columnwidth}
+\setcaptiontype{figure}
+\centering
+\includegraphics[width=\linewidth]{results/figures/nominal_output.png}
+\caption{Nominal LP output captured from the application run.}
+\label{fig:nominal-run}
+\par\medskip
+\includegraphics[width=\linewidth]{results/figures/robust_output.png}
+\caption{Robust LP budget sweep captured from the application run.}
+\label{fig:robust-run}
+\par\medskip
+\includegraphics[width=\linewidth]{results/figures/evaluation_output.png}
+\caption{Terminal output comparing all plans on 1,000 shared held-out demand scenarios.}
+\label{fig:evaluation-run}
+
+
+\end{minipage}
+\newpage
 
 % =====================================================================
 % CONCLUSION - Member 5 (Findings and Future Work)
@@ -573,36 +598,8 @@ with higher mean cost and more inventory. These two operating points serve
 different planning priorities. Future work could test seasonal dependence
 using historical orders and compare the fixed annual plans with a rolling
 planning policy that updates production after observing demand.
-\end{minipage}
 
-\medskip\noindent\begin{minipage}{\textwidth}
-\setcaptiontype{figure}
-\centering
-\includegraphics[width=.48\textwidth]{results/figures/test_costs.png}\hfill
-\includegraphics[width=.48\textwidth]{results/figures/service_and_inventory.png}
-\caption{Held-out cost and service comparisons against the nominal plan.}
-\label{fig:test-comparison}
-\end{minipage}
 
-\newpage
-\noindent\begin{minipage}[t]{.48\textwidth}
-\vspace{0pt}
-\setcaptiontype{figure}
-\centering
-\includegraphics[width=\linewidth]{results/figures/nominal_output.png}
-\caption{Nominal LP output captured from the application run.}
-\label{fig:nominal-run}
-\par\medskip
-\includegraphics[width=\linewidth]{results/figures/robust_output.png}
-\caption{Robust LP budget sweep captured from the application run.}
-\label{fig:robust-run}
-\par\medskip
-\includegraphics[width=\linewidth]{results/figures/evaluation_output.png}
-\caption{Terminal output comparing all plans on 1,000 shared held-out demand scenarios.}
-\label{fig:evaluation-run}
-\end{minipage}\hfill
-\begin{minipage}[t]{.48\textwidth}
-\vspace{0pt}
 
 % =====================================================================
 % INDIVIDUAL CONTRIBUTIONS - Member 5 (Report Preparation)
@@ -620,9 +617,6 @@ cost, shortage and inventory results.
 \item Berrak Kırık (Member 5) integrated and tested the Python workflow, prepared the
 visualizations and README, and assembled the report.
 \end{itemize}
-\end{minipage}
-
-\newpage
 
 % =====================================================================
 % REFERENCES  (from Methodology, Member 3)
@@ -633,6 +627,7 @@ visualizations and README, and assembled the report.
 % Other members add their own \bibitem entries inside the same block.
 % =====================================================================
 
+\onecolumn
 \begin{thebibliography}{99}
 
 % ==========================================================
